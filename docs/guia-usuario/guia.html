@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pulsia: guía para empezar</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  :root { --pink: #db2777; --pink-soft: #fde7f1; --ink: #2a1a22; --muted: #7a5f6c; --line: #f1d9e4; --green: #15803d; --amber: #b45309; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  h2 { font-size: 19pt; color: var(--ink); margin-bottom: 4mm; display: flex; align-items: center; gap: 3mm; }
+  h2 .num { background: var(--pink); color: #fff; border-radius: 50%; width: 10mm; height: 10mm; display: inline-flex;
+            align-items: center; justify-content: center; font-size: 13pt; flex: none; }
+  h3 { font-size: 12.5pt; margin: 5mm 0 2mm; color: var(--pink); }
+  p { margin: 0 0 2.5mm; }
+  ol, ul { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.5mm; }
+  b, strong { color: #1a0d14; }
+  code, .kbd { font-family: Consolas, "Cascadia Mono", monospace; background: var(--pink-soft); color: #9d174d;
+               padding: .3mm 1.6mm; border-radius: 1.5mm; font-size: 9.5pt; white-space: nowrap; }
+  .section { page-break-before: always; }
+  .lead { color: var(--muted); font-size: 11pt; margin-bottom: 5mm; }
+
+  /* Portada */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .cover .heart { font-size: 64pt; line-height: 1; }
+  .cover h1 { font-size: 40pt; margin: 4mm 0 2mm; }
+  .cover .sub { font-size: 15pt; color: var(--muted); margin-bottom: 10mm; }
+  .cover .url { font-size: 14pt; background: var(--pink); color: #fff; padding: 3mm 7mm; border-radius: 4mm; font-weight: 600; }
+  .cover .bot { margin-top: 6mm; font-size: 12pt; color: var(--muted); }
+  .cover .bot b { color: var(--pink); }
+  .cover .note { margin-top: 18mm; font-size: 9.5pt; color: var(--muted); max-width: 120mm; }
+
+  /* Índice */
+  .toc { columns: 2; column-gap: 10mm; margin-top: 4mm; }
+  .toc li { break-inside: avoid; margin-bottom: 2mm; }
+
+  /* Diseño texto + celular */
+  .row { display: flex; gap: 7mm; align-items: flex-start; margin-bottom: 4mm; }
+  .row .text { flex: 1; min-width: 0; }
+  .phone { flex: none; width: 58mm; border: 2.2mm solid #1f1a1d; border-radius: 7mm; overflow: hidden; background: #fff;
+           box-shadow: 0 1mm 3mm rgba(0,0,0,.15); }
+  .phone img { display: block; width: 100%; }
+  .phone.sm { width: 50mm; }
+  .shot { flex: none; width: 70mm; border: .4mm solid var(--line); border-radius: 4mm; overflow: hidden; }
+  .shot img { display: block; width: 100%; }
+  .shot.wide { width: 82mm; }
+  .caption { font-size: 8.5pt; color: var(--muted); text-align: center; margin-top: 1.5mm; }
+  figure { margin: 0; flex: none; }
+
+  /* Cajas */
+  .tip, .warn, .ok { border-radius: 3mm; padding: 3mm 4mm; margin: 3mm 0; font-size: 10pt; break-inside: avoid; }
+  .tip { background: #eef6ff; border-left: 1.2mm solid #3b82f6; }
+  .warn { background: #fff7e6; border-left: 1.2mm solid #f59e0b; }
+  .ok { background: #ecfdf3; border-left: 1.2mm solid #22c55e; }
+  .tip b:first-child, .warn b:first-child, .ok b:first-child { display: block; margin-bottom: .8mm; }
+
+  /* Chat de Telegram (ilustración) */
+  .chat { background: #dfe9f2; border-radius: 4mm; padding: 4mm; display: flex; flex-direction: column; gap: 2.2mm;
+          break-inside: avoid; margin: 3mm 0; }
+  .chat .who { font-size: 8.5pt; color: #4b6478; text-align: center; margin-bottom: 1mm; }
+  .msg { max-width: 82%; padding: 2.2mm 3.2mm; border-radius: 3mm; font-size: 9.8pt; line-height: 1.4; white-space: pre-line;
+         box-shadow: 0 .3mm .6mm rgba(0,0,0,.08); }
+  .msg.bot { background: #fff; align-self: flex-start; border-bottom-left-radius: .8mm; }
+  .msg.me { background: #d9fdd3; align-self: flex-end; border-bottom-right-radius: .8mm; }
+  .msg .btnrow { margin-top: 2mm; background: #eef4f9; color: #2f7bbf; text-align: center; border-radius: 2mm; padding: 1.4mm; font-weight: 600; }
+  .msg .code { font-family: Consolas, monospace; font-weight: 700; letter-spacing: 1mm; font-size: 12pt; }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 10pt; break-inside: avoid; }
+  th, td { text-align: left; padding: 2mm 2.5mm; border-bottom: .3mm solid var(--line); vertical-align: top; }
+  th { background: var(--pink-soft); color: #831843; font-weight: 600; }
+  .tag { display: inline-block; border-radius: 10mm; padding: .2mm 2.4mm; font-size: 9pt; font-weight: 600; white-space: nowrap; }
+  .tag.g { background: #dcfce7; color: var(--green); }
+  .tag.y { background: #fef3c7; color: var(--amber); }
+  .tag.r { background: #fde2d6; color: #c2410c; }
+  .tag.b { background: #dbeafe; color: #1d4ed8; }
+
+  .steps-big { counter-reset: s; list-style: none; padding: 0; }
+  .steps-big > li { counter-increment: s; position: relative; padding-left: 10mm; margin-bottom: 3mm; }
+  .steps-big > li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6.5mm; height: 6.5mm;
+       border-radius: 50%; background: var(--pink-soft); color: var(--pink); font-weight: 700; font-size: 9.5pt;
+       display: flex; align-items: center; justify-content: center; }
+  .two { display: flex; gap: 6mm; }
+  .two > div { flex: 1; min-width: 0; }
+  .box { border: .4mm solid var(--line); border-radius: 3mm; padding: 3mm 4mm; break-inside: avoid; }
+  .box h4 { margin: 0 0 1.5mm; font-size: 11pt; }
+  .avoid { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<div class="cover">
+  <div class="heart">❤️</div>
+  <h1>Pulsia</h1>
+  <div class="sub">Guía para empezar: tu cuenta, Pulsito en Telegram<br>y cómo registrar todo en la app</div>
+  <div class="url">pulsia.onrender.com</div>
+  <div class="bot">Tu asistente en Telegram: <b>Pulsito</b> · @PulsitoAppBot</div>
+  <div class="note">Pulsia te ayuda a llevar al día la medicación, la presión, la glucosa, los turnos, los estudios y las comidas, y Pulsito te avisa por Telegram cuando toca algo. Es un registro personal: no reemplaza la indicación de tu médico.</div>
+</div>
+
+<!-- ============ ÍNDICE ============ -->
+<div class="section">
+  <h2>Qué vas a encontrar</h2>
+  <p class="lead">Si es tu primera vez, seguí las secciones 1 a 4 en orden: en unos 15 minutos tenés todo listo. El resto lo podés leer cuando lo necesites.</p>
+  <ol class="toc">
+    <li><b>Antes de empezar</b>: qué necesitás</li>
+    <li><b>Crear tu cuenta</b></li>
+    <li><b>Instalar Pulsia en el celular</b></li>
+    <li><b>Instalar Telegram y conectar a Pulsito</b></li>
+    <li><b>La pantalla “Hoy”</b></li>
+    <li><b>Cargar tu medicación</b></li>
+    <li><b>Registrar presión y glucosa</b></li>
+    <li><b>Turnos, estudios y comidas</b></li>
+    <li><b>Ver tu historial y el informe para el médico</b></li>
+    <li><b>Qué te manda Pulsito</b></li>
+    <li><b>Tu cuenta: objetivos y avisos de medición</b></li>
+    <li><b>Si te olvidaste la contraseña</b></li>
+    <li><b>Problemas frecuentes</b></li>
+    <li><b>Hoja rápida</b>: para tener a mano</li>
+  </ol>
+
+  <h3>Cómo se mueve la app</h3>
+  <p>Abajo de todo hay una barra con cinco botones. Siempre podés volver a cualquiera de ellos:</p>
+  <table>
+    <tr><th>Botón</th><th>Para qué sirve</th></tr>
+    <tr><td>🏠 <b>Hoy</b></td><td>Lo de hoy: medicación, última presión y glucosa, comidas y lo que viene.</td></tr>
+    <tr><td>📅 <b>Semana</b></td><td>La semana de lunes a domingo. Acá cargás turnos, estudios y comidas.</td></tr>
+    <tr><td>💊 <b>Medicación</b></td><td>Tus medicamentos con sus horarios.</td></tr>
+    <tr><td>❤️ <b>Signos</b></td><td>Presión y glucosa: gráficos, historial e informe para el médico.</td></tr>
+    <tr><td>🔔 <b>Telegram</b></td><td>Conectar a Pulsito para recibir los avisos.</td></tr>
+  </table>
+  <p>Arriba a la derecha, el botón <b>Cuenta</b> lleva a tu perfil, tus objetivos, los avisos de medición y la contraseña.</p>
+</div>
+
+<!-- ============ 1. ANTES DE EMPEZAR ============ -->
+<div class="section">
+  <h2><span class="num">1</span>Antes de empezar</h2>
+  <p class="lead">Necesitás tres cosas:</p>
+  <ul>
+    <li><b>Un celular</b> con internet, Android o iPhone. También funciona en la computadora.</li>
+    <li><b>Un mail</b> que uses: con él vas a entrar a la app.</li>
+    <li><b>Tu número de teléfono</b>, para crear la cuenta de Telegram si todavía no tenés.</li>
+  </ul>
+  <div class="tip"><b>💡 Un consejo</b>Hacé esta primera configuración con tranquilidad y, si podés, con alguien al lado la primera vez. Después, el uso diario es tocar un par de botones.</div>
+
+  <h2 style="margin-top:8mm"><span class="num">2</span>Crear tu cuenta</h2>
+  <div class="row">
+    <div class="text">
+      <ol class="steps-big">
+        <li>En el navegador del celular (Chrome en Android, Safari en iPhone) abrí<br><b>pulsia.onrender.com</b></li>
+        <li>Tocá <b>Crear cuenta</b>, el botón de arriba a la derecha.</li>
+        <li>Completá tu <b>nombre</b>, tu <b>mail</b> y una <b>contraseña</b> de al menos 8 caracteres.</li>
+        <li>Tocá el botón rosa <b>Crear cuenta</b>. Entrás directo a la app.</li>
+      </ol>
+      <div class="warn"><b>⏳ La primera vez puede tardar</b>Si nadie usó la app en un rato, la primera carga puede demorar hasta 30 segundos. Esperá sin tocar nada: después anda rápido.</div>
+      <div class="tip"><b>🔑 Guardá tu contraseña</b>Anotala en un lugar seguro, o dejá que el celular la recuerde cuando te lo ofrezca. Si un día te la olvidás, se puede recuperar con Pulsito (sección 12), pero <b>solo si ya conectaste Telegram</b>.</div>
+      <p>Las próximas veces vas a entrar con <b>Ingresar</b>, usando el mismo mail y contraseña.</p>
+    </div>
+    <figure><div class="phone"><img src="shots/02-registro.png"></div><div class="caption">Pantalla para crear la cuenta</div></figure>
+  </div>
+</div>
+
+<!-- ============ 3. INSTALAR EN EL CELULAR ============ -->
+<div class="section">
+  <h2><span class="num">3</span>Instalar Pulsia en el celular</h2>
+  <p class="lead">Pulsia no se baja de la tienda de aplicaciones: se “instala” desde el navegador y queda como un ícono más en tu pantalla de inicio, igual que cualquier app. Así no tenés que escribir la dirección cada vez.</p>
+
+  <div class="two">
+    <div class="box">
+      <h4>📱 Android (Chrome)</h4>
+      <ol>
+        <li>Abrí <b>pulsia.onrender.com</b> en Chrome y entrá con tu cuenta.</li>
+        <li>Tocá los <b>tres puntitos ⋮</b> de arriba a la derecha.</li>
+        <li>Elegí <b>Instalar app</b>. Si no aparece, elegí <b>Agregar a la pantalla principal</b>.</li>
+        <li>Confirmá con <b>Instalar</b>.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h4>🍎 iPhone (Safari)</h4>
+      <ol>
+        <li>Abrí <b>pulsia.onrender.com</b> en <b>Safari</b>, no en otro navegador.</li>
+        <li>Tocá el botón <b>Compartir</b>, el cuadrado con una flecha hacia arriba.</li>
+        <li>Bajá y elegí <b>Agregar a inicio</b>.</li>
+        <li>Tocá <b>Agregar</b>.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="ok"><b>✅ Listo</b>Vas a ver un ícono <b>Pulsia</b> en tu pantalla de inicio. Al tocarlo se abre a pantalla completa, sin la barra del navegador. Tu sesión queda abierta: no tenés que poner la contraseña cada vez.</div>
+</div>
+
+<!-- ============ 4. TELEGRAM + PULSITO ============ -->
+<div class="section">
+  <h2><span class="num">4</span>Instalar Telegram y conectar a Pulsito</h2>
+  <p class="lead"><b>Pulsito</b> es el asistente de Pulsia. Vive en Telegram, una app de mensajes parecida a WhatsApp y gratuita. Una vez conectado, te avisa cuándo tomar cada medicamento y te recuerda los turnos y estudios. Además le podés mandar tu presión o tu glucosa como si fuera un mensaje.</p>
+
+  <h3>4.1 Instalar Telegram (si no lo tenés)</h3>
+  <ol class="steps-big">
+    <li>Abrí la tienda del celular: <b>Play Store</b> en Android, <b>App Store</b> en iPhone.</li>
+    <li>Buscá <b>Telegram</b> e instalala. Es la del avión de papel blanco sobre fondo celeste.</li>
+    <li>Abrila, tocá <b>Empezar</b> y escribí tu número de teléfono.</li>
+    <li>Te llega un código por SMS o por llamada: escribilo para confirmar.</li>
+    <li>Poné tu nombre. Ya tenés Telegram.</li>
+  </ol>
+
+  <h3>4.2 Conectar tu cuenta con Pulsito</h3>
+  <div class="row">
+    <div class="text">
+      <ol class="steps-big">
+        <li>En Pulsia, tocá <b>🔔 Telegram</b> en la barra de abajo.</li>
+        <li>Tocá el botón rosa <b>Abrir @PulsitoAppBot</b>. Se abre Telegram en el chat de Pulsito.</li>
+        <li>En Telegram, tocá <b>Iniciar</b>, o escribile <code>/start</code>.</li>
+        <li>Pulsito te contesta con un <b>código de 6 letras y números</b>. Mantené apretado el código para copiarlo.</li>
+        <li>Volvé a Pulsia, pegá el código en el casillero <b>Código</b> y tocá <b>Vincular</b>.</li>
+      </ol>
+    </div>
+    <figure><div class="shot" style="width:62mm"><img src="shots/11-telegram-card.png"></div><div class="caption">La pestaña Telegram en Pulsia</div></figure>
+  </div>
+  <div class="chat">
+    <div class="who">Así se ve en Telegram (ejemplo)</div>
+    <div class="msg me">/start</div>
+    <div class="msg bot">👋 ¡Hola! Soy Pulsito, el asistente de Pulsia.
+
+Tu código de vinculación es:
+<span class="code">K7P2QX</span>
+
+Pegalo en la app (sección Telegram) para recibir tus recordatorios acá. Vence en 15 minutos.</div>
+  </div>
+  <div class="ok"><b>✅ Cuando funciona</b>En la pestaña Telegram de Pulsia aparece <b>“✅ Tu cuenta está vinculada”</b>. Desde ese momento, Pulsito te escribe cuando toca algo. <b>El código vence a los 15 minutos:</b> si no es válido, escribile <code>/start</code> otra vez y usá el nuevo.</div>
+</div>
+
+<!-- ============ 5. HOY ============ -->
+<div class="section">
+  <h2><span class="num">5</span>La pantalla “Hoy”</h2>
+  <div class="row">
+    <div class="text">
+      <p class="lead">Es lo primero que ves al abrir la app: un resumen de tu día.</p>
+      <ul>
+        <li><b>💊 Medicación de hoy</b>: cada toma con su horario. Cuando la tomás, <b>tocá el cuadradito</b> y queda tachada. La barra de arriba muestra cuántas llevás, por ejemplo <b>3/6</b>.</li>
+        <li><b>❤️ Signos vitales</b>: tu última presión y glucosa, con los botones <b>＋ Presión</b> y <b>＋ Glucosa</b> para cargar una nueva.</li>
+        <li><b>🥗 Comidas de hoy</b>: lo que planeaste comer. Tocá el cuadradito cuando la cumplas.</li>
+        <li><b>Turnos y estudios</b> próximos, con botones para agregar.</li>
+        <li>Abajo de todo, <b>Ver y editar la semana completa</b>.</li>
+      </ul>
+      <div class="tip"><b>💡 ¿Te equivocaste?</b>Si marcaste una toma por error, tocá otra vez el cuadradito y se desmarca.</div>
+      <p>Si todavía no conectaste Telegram, arriba vas a ver un aviso rosa que te lleva a hacerlo.</p>
+    </div>
+    <figure><div class="phone"><img src="shots/03-hoy.png"></div><div class="caption">Pantalla Hoy (con datos de ejemplo)</div></figure>
+  </div>
+</div>
+
+<!-- ============ 6. MEDICACIÓN ============ -->
+<div class="section">
+  <h2><span class="num">6</span>Cargar tu medicación</h2>
+  <p class="lead">Cada medicamento se carga <b>una sola vez</b>, con todos sus horarios. Desde ahí aparece todos los días en Hoy y en Semana, y Pulsito te avisa en cada horario.</p>
+  <div class="row">
+    <div class="text">
+      <ol class="steps-big">
+        <li>Tocá <b>💊 Medicación</b> en la barra de abajo y después <b>＋ Nueva</b>.</li>
+        <li><b>Medicamento</b>: el nombre, por ejemplo <i>Losartán</i>.</li>
+        <li><b>Dosis</b>: cuánto tomás, por ejemplo <i>50 mg</i> o <i>1 comprimido</i>.</li>
+        <li><b>Horarios de toma</b>: poné la hora. Si lo tomás más de una vez por día, tocá <b>＋ Agregar horario</b> por cada toma.</li>
+        <li><b>Desde</b>: el día en que empezás. Viene con la fecha de hoy.</li>
+        <li><b>Hasta (opcional)</b>: solo si es un tratamiento con fin, como un antibiótico por 7 días. Si lo tomás siempre, dejalo vacío.</li>
+        <li><b>Notas (opcional)</b>: por ejemplo <i>con el desayuno</i>. Pulsito la incluye en el aviso.</li>
+        <li>Tocá <b>Guardar</b>.</li>
+      </ol>
+      <div class="tip"><b>⏸️ Pausar sin borrar</b>Si el médico te indica dejarlo un tiempo, entrá al medicamento y destildá <b>Activa</b>: deja de aparecer y de avisarte, pero no perdés lo registrado. Para cambiar horarios o dosis, tocá el medicamento en la lista.</div>
+    </div>
+    <figure><div class="phone"><img src="shots/16-form-medicacion.png"></div><div class="caption">Formulario de medicación nueva</div></figure>
+  </div>
+</div>
+
+<!-- ============ 7. PRESIÓN Y GLUCOSA ============ -->
+<div class="section">
+  <h2><span class="num">7</span>Registrar presión y glucosa</h2>
+  <p class="lead">Hay dos formas. Usá la que te resulte más cómoda: las dos guardan lo mismo.</p>
+
+  <h3>Forma A: mandándole un mensaje a Pulsito (la más rápida)</h3>
+  <p>Escribile el valor en el chat de Pulsito, como un mensaje común. Queda guardado con la fecha y hora de ese momento.</p>
+  <div class="two avoid">
+    <div>
+      <div class="chat">
+        <div class="msg me">120/80</div>
+        <div class="msg bot">✅ Registré tu presión: 120/80 mmHg (hoy 08:15)</div>
+        <div class="msg me">95 ayunas</div>
+        <div class="msg bot">✅ Registré tu glucosa: 95 mg/dL en ayunas (hoy 08:16)</div>
+      </div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Si querés anotar…</th><th>Escribile</th></tr>
+        <tr><td>Presión</td><td><code>120/80</code></td></tr>
+        <tr><td>Presión con una nota</td><td><code>118/92 en reposo</code></td></tr>
+        <tr><td>Glucosa en ayunas</td><td><code>95 ayunas</code></td></tr>
+        <tr><td>Glucosa después de comer</td><td><code>140 post comida</code></td></tr>
+        <tr><td>Glucosa antes de dormir</td><td><code>110 antes de dormir</code></td></tr>
+      </table>
+      <p class="caption" style="text-align:left">Primero va la máxima y después la mínima, separadas con una barra <b>/</b>.</p>
+    </div>
+  </div>
+
+  <h3>Forma B: desde la app</h3>
+  <div class="row">
+    <div class="text">
+      <ol class="steps-big">
+        <li>En <b>Hoy</b>, tocá <b>＋ Presión</b> o <b>＋ Glucosa</b>. También podés hacerlo desde <b>❤️ Signos → ＋ Registrar</b>.</li>
+        <li>Escribí los valores. En la presión, la <b>máxima (sistólica)</b> va a la izquierda y la <b>mínima (diastólica)</b> a la derecha.</li>
+        <li>En la glucosa, elegí el <b>momento del día</b>: Ayunas, Pre-comida, Post-comida, Antes de dormir u Otro.</li>
+        <li>La fecha y hora vienen con el momento actual. Cambialas solo si estás cargando una medición vieja.</li>
+        <li>Si querés, tocá una nota rápida, como <i>En reposo</i> o <i>Al despertar</i>, y después <b>Guardar</b>.</li>
+      </ol>
+    </div>
+    <figure><div class="phone sm"><img src="shots/14-form-presion.png"></div><div class="caption">Registrar presión</div></figure>
+  </div>
+</div>
+
+<div class="section">
+  <h3 style="margin-top:0">Qué significan los colores</h3>
+  <p>Cada medición se marca con una etiqueta. Si cargaste los <b>objetivos que te indicó tu médico</b> (sección 11), se compara contra esos valores. Si no, contra referencias generales para adultos.</p>
+  <table>
+    <tr><th>Etiqueta</th><th>Qué quiere decir</th></tr>
+    <tr><td><span class="tag g">✓ En tu objetivo</span> o <span class="tag g">✓ Normal</span></td><td>El valor está dentro de lo esperado.</td></tr>
+    <tr><td><span class="tag y">! Sobre tu objetivo</span> o <span class="tag y">! Elevada</span></td><td>Está algo por encima. Conviene prestarle atención.</td></tr>
+    <tr><td><span class="tag r">!! Alta</span></td><td>Está alto. Si se repite, o si te sentís mal, consultá a tu médico.</td></tr>
+    <tr><td><span class="tag b">↓ Baja</span></td><td>Está por debajo de lo esperado. Si te sentís mal, consultá.</td></tr>
+  </table>
+  <div class="warn"><b>⚕️ Importante</b>Las etiquetas son una ayuda para ordenar tus registros, no un diagnóstico. Ante cualquier duda, o si un valor te preocupa, hablá con tu médico.</div>
+  <div class="row" style="margin-top:4mm">
+    <div class="text">
+      <h3 style="margin-top:0">Glucosa desde la app</h3>
+      <p>Es igual que la presión: escribís el valor en mg/dL y elegís el momento del día. Elegir el momento importa, porque no es lo mismo 140 en ayunas que 140 después de comer, y así la etiqueta es más precisa.</p>
+      <div class="tip"><b>💡 ¿Cargaste algo mal?</b>En <b>❤️ Signos</b>, en el historial, tocá la medición para corregirla o borrarla.</div>
+    </div>
+    <figure><div class="phone sm"><img src="shots/15-form-glucosa.png"></div><div class="caption">Registrar glucosa</div></figure>
+  </div>
+</div>
+
+<!-- ============ 8. TURNOS, ESTUDIOS, COMIDAS ============ -->
+<div class="section">
+  <h2><span class="num">8</span>Turnos, estudios y comidas</h2>
+  <div class="row">
+    <div class="text">
+      <p class="lead">Se cargan desde <b>📅 Semana</b>. Arriba elegís el día y abajo aparecen sus tarjetas: <b>Medicación</b>, <b>Turnos</b>, <b>Estudios</b> y <b>Dieta</b>.</p>
+      <ul>
+        <li>Con las flechas <b>‹ ›</b> pasás a la semana anterior o a la siguiente. <b>Volver a hoy</b> te trae de vuelta.</li>
+        <li>Tocá el día donde querés cargar algo, por ejemplo el jueves del turno.</li>
+        <li>En la tarjeta que corresponda, tocá el <b>＋</b> rosa.</li>
+        <li>Para corregir o borrar algo, tocalo en la lista.</li>
+      </ul>
+      <div class="tip"><b>🔔 Aviso previo</b>Pulsito te avisa <b>1 hora antes</b> de cada turno y de cada estudio.</div>
+    </div>
+    <figure><div class="phone sm"><img src="shots/17-semana-top.png"></div><div class="caption">Semana: elegí el día</div></figure>
+  </div>
+  <div class="two avoid">
+    <div class="box">
+      <h4>🩺 Turno médico</h4>
+      <p><b>Doctor/a</b> (por ejemplo <i>Dra. Pérez</i>), <b>Especialidad</b> (opcional), <b>Día</b> y <b>Hora</b>, <b>Lugar / dirección</b> y <b>Notas</b>, por ejemplo <i>llevar los análisis</i>. Pulsito incluye el lugar en el aviso.</p>
+    </div>
+    <div class="box">
+      <h4>🧪 Estudio</h4>
+      <p>El <b>nombre</b> (por ejemplo <i>Análisis de sangre</i>), el <b>día</b>, la <b>hora</b> y una nota, como <i>ir en ayunas</i>. Cuando lo hagas, marcalo como hecho.</p>
+    </div>
+    <div class="box">
+      <h4>🥗 Comida</h4>
+      <p>Elegí <b>Desayuno, Almuerzo, Merienda, Cena o Colación</b>, escribí qué vas a comer y el día. Sirve para planificar la dieta que te indicaron.</p>
+    </div>
+  </div>
+  <div class="tip"><b>📋 Copiar la semana anterior</b>Si comés parecido todas las semanas, en <b>Semana</b> tocá <b>Copiar las comidas de la semana anterior</b>: se copian todas de una vez, sin duplicar las que ya cargaste.</div>
+</div>
+
+<!-- ============ 9. SIGNOS + INFORME ============ -->
+<div class="section">
+  <h2><span class="num">9</span>Ver tu historial y el informe para el médico</h2>
+  <div class="row">
+    <div class="text">
+      <h3 style="margin-top:0">❤️ Signos</h3>
+      <ul>
+        <li>Arriba elegís <b>Presión</b> o <b>Glucosa</b>.</li>
+        <li>Elegís el período: <b>7 días, 30 días, 3 meses o 1 año</b>.</li>
+        <li>El <b>gráfico</b> muestra cómo vienen tus valores. Las líneas punteadas son tus objetivos.</li>
+        <li>Abajo está el <b>historial</b> completo, día por día, con su etiqueta de color y tus notas.</li>
+      </ul>
+      <h3>🖨️ Informe para el médico</h3>
+      <p>Arriba de todo, en Signos, tocá <b>Informe para el médico</b>. Arma un resumen listo para llevar a la consulta: promedios, valor más alto y más bajo, mañana y tarde, y el detalle de cada medición.</p>
+      <ul>
+        <li><b>Imprimir o guardar PDF</b>: en la ventana que se abre, elegí <b>Guardar como PDF</b> como destino para tenerlo en el celular y mandarlo por WhatsApp o mail.</li>
+        <li><b>Descargar planilla</b>: los mismos datos en una planilla, por si tu médico la prefiere.</li>
+      </ul>
+    </div>
+    <figure><div class="phone sm"><img src="shots/21-signos-top.png"></div><div class="caption">Signos: gráfico e historial</div></figure>
+  </div>
+  <div class="row">
+    <figure><div class="phone sm"><img src="shots/22-informe-top.png"></div><div class="caption">Informe para el médico</div></figure>
+    <div class="text">
+      <div class="ok"><b>✅ Consejo para la consulta</b>Antes del turno, generá el informe de los <b>últimos 30 días</b> y guardalo en PDF. Es mucho más útil para el médico que acordarse de memoria.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 10. QUÉ MANDA PULSITO ============ -->
+<div class="section">
+  <h2><span class="num">10</span>Qué te manda Pulsito</h2>
+  <p class="lead">Con Telegram conectado, Pulsito te escribe solo. Estos son los mensajes que vas a recibir:</p>
+  <div class="two">
+    <div>
+      <div class="chat">
+        <div class="who">A la hora de cada toma</div>
+        <div class="msg bot">💊 Es hora de tomar Losartán, 50 mg (08:00)
+📝 Con el desayuno<div class="btnrow">✅ Hecho</div></div>
+        <div class="who">1 hora antes de un turno</div>
+        <div class="msg bot">🩺 Turno con Dra. Pérez (Cardiología) hoy a las 10:30
+📍 Av. Belgrano 123, consultorio 4<div class="btnrow">✅ Hecho</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="chat">
+        <div class="who">1 hora antes de un estudio</div>
+        <div class="msg bot">🧪 Estudio: Análisis de sangre mañana a las 08:00
+📝 Ir en ayunas<div class="btnrow">✅ Hecho</div></div>
+        <div class="who">Aviso diario de medición (si lo activás)</div>
+        <div class="msg bot">🩺 Es hora de tomarte la presión.
+Respondeme con los valores y la registro, por ejemplo: 120/80</div>
+        <div class="msg me">128/84</div>
+        <div class="msg bot">✅ Registré tu presión: 128/84 mmHg (hoy 08:02)</div>
+      </div>
+    </div>
+  </div>
+  <h3>El botón “✅ Hecho”</h3>
+  <p>Cuando tomaste el medicamento, o ya fuiste al turno, tocá <b>✅ Hecho</b> en el mismo mensaje: queda marcado en la app sin que tengas que abrirla. Si ya lo marcaste en la app, Pulsito no te avisa de esa toma.</p>
+  <table>
+    <tr><th>Escribile a Pulsito</th><th>Para</th></tr>
+    <tr><td><code>/ayuda</code></td><td>Que te recuerde qué le podés mandar.</td></tr>
+    <tr><td><code>/start</code></td><td>Pedir un código nuevo para conectar la cuenta.</td></tr>
+    <tr><td><code>120/80</code> · <code>95 ayunas</code></td><td>Registrar una medición (sección 7).</td></tr>
+  </table>
+  <div class="tip"><b>🔕 Que no se te pase</b>Revisá que las notificaciones de Telegram estén activadas en tu celular, y que el chat de Pulsito no esté silenciado. Si no, los avisos llegan pero no suenan.</div>
+</div>
+
+<!-- ============ 11. CUENTA ============ -->
+<div class="section">
+  <h2><span class="num">11</span>Tu cuenta: objetivos y avisos de medición</h2>
+  <p class="lead">Tocá <b>Cuenta</b>, arriba a la derecha.</p>
+  <div class="row">
+    <div class="text">
+      <h3 style="margin-top:0">⏰ Recordatorios de medición</h3>
+      <p>Si tu médico te pidió que te midas todos los días, tildá <b>Presión arterial</b> y/o <b>Glucosa</b> y elegí la hora. Pulsito te escribe todos los días a esa hora, salvo que ese día ya hayas cargado la medición. Le contestás con el valor y queda guardado.</p>
+      <h3>🎯 Mis objetivos</h3>
+      <p>Cargá los valores que te indicó tu médico: <b>presión máxima y mínima</b>, <b>glucosa en ayunas</b> y <b>glucosa post-comida</b>. Con eso, las etiquetas pasan a decir <span class="tag g">✓ En tu objetivo</span> o <span class="tag y">! Sobre tu objetivo</span>. Si no sabés cuáles son, dejalos vacíos y preguntá en la próxima consulta.</p>
+      <p>Al terminar, tocá <b>Guardar recordatorios y objetivos</b>.</p>
+    </div>
+    <figure><div class="shot"><img src="shots/23-cuenta-recordatorios.png"></div><div class="caption">Avisos de medición</div>
+      <div class="shot" style="margin-top:3mm"><img src="shots/24-cuenta-objetivos.png"></div><div class="caption">Tus objetivos</div></figure>
+  </div>
+  <h3>Otras opciones de Cuenta</h3>
+  <ul>
+    <li><b>Perfil</b>: cambiar tu nombre.</li>
+    <li><b>Apariencia</b>: claro, oscuro, o automático según el celular.</li>
+    <li><b>Contraseña</b>: cambiarla. Se cierra la sesión en los otros dispositivos.</li>
+    <li><b>Cerrar sesión</b>.</li>
+    <li><b>Eliminar mi cuenta</b>: borra para siempre la cuenta y todos tus datos. <b>No se puede deshacer.</b></li>
+  </ul>
+</div>
+
+<!-- ============ 12. OLVIDÉ LA CONTRASEÑA ============ -->
+<div class="section">
+  <h2><span class="num">12</span>Si te olvidaste la contraseña</h2>
+  <div class="row">
+    <div class="text">
+      <p class="lead">Se recupera con un código que te manda Pulsito. Por eso es tan importante conectar Telegram desde el principio.</p>
+      <ol class="steps-big">
+        <li>En la pantalla de ingreso, tocá <b>¿Olvidaste tu contraseña?</b></li>
+        <li>Escribí tu mail y tocá <b>Enviarme el código</b>.</li>
+        <li>Pulsito te manda por Telegram: <i>“🔐 Tu código para cambiar la contraseña de Pulsia es: …”</i>, un código de 6 números.</li>
+        <li>Escribí el código y tu <b>contraseña nueva</b>, de al menos 8 caracteres.</li>
+        <li>Tocá <b>Cambiar contraseña e ingresar</b>.</li>
+      </ol>
+      <div class="warn"><b>⏱️ Tenés 15 minutos</b>El código vence a los 15 minutos. Si no llegaste, tocá <b>Pedir otro código</b>.</div>
+      <div class="tip"><b>¿Nunca conectaste Telegram?</b>Entonces no te puede llegar el código. Pedile ayuda a quien te pasó la app.</div>
+    </div>
+    <figure><div class="phone sm"><img src="shots/10-recuperar.png"></div><div class="caption">Recuperar la contraseña</div></figure>
+  </div>
+
+</div>
+
+<div class="section">
+  <h2><span class="num">13</span>Problemas frecuentes</h2>
+  <table>
+    <tr><th style="width:38%">Qué pasa</th><th>Qué hacer</th></tr>
+    <tr><td>La app tarda mucho en abrir</td><td>La primera carga, después de un rato sin uso, puede demorar hasta 30 segundos. Esperá un poco y probá de nuevo.</td></tr>
+    <tr><td>No me llegan los avisos</td><td>En la pestaña <b>Telegram</b> fijate que diga <i>“Tu cuenta está vinculada”</i>. Revisá que la medicación esté <b>Activa</b> y que las notificaciones de Telegram estén prendidas.</td></tr>
+    <tr><td>Pulsito dice que el código no es válido</td><td>Pasaron más de 15 minutos. Escribile <code>/start</code> y usá el código nuevo.</td></tr>
+    <tr><td>Pulsito contesta “No entendí el mensaje”</td><td>Revisá el formato: <code>120/80</code> para presión, <code>95 ayunas</code> para glucosa. Escribile <code>/ayuda</code> para ver ejemplos.</td></tr>
+    <tr><td>Me llegó un aviso de algo que ya tomé</td><td>Tocá <b>✅ Hecho</b> en el mensaje. Para que no pase, marcá la toma en la app apenas la tomás.</td></tr>
+    <tr><td>Cargué una medición mal</td><td>En <b>❤️ Signos</b>, tocala en el historial para corregirla o borrarla.</td></tr>
+    <tr><td>Cambié de celular</td><td>Entrá a <b>pulsia.onrender.com</b> con tu mail y contraseña, y volvé a instalarla (sección 3). Tus datos están guardados en tu cuenta, no en el celular.</td></tr>
+  </table>
+</div>
+
+<!-- ============ 14. HOJA RÁPIDA ============ -->
+<div class="section">
+  <h2><span class="num">14</span>Hoja rápida</h2>
+  <p class="lead">Para imprimir y tener cerca, por ejemplo en la heladera.</p>
+  <div class="two">
+    <div class="box">
+      <h4>❤️ Pulsia</h4>
+      <p><b>pulsia.onrender.com</b><br>Entrás con tu mail y contraseña.</p>
+      <h4 style="margin-top:3mm">🤖 Pulsito en Telegram</h4>
+      <p><b>@PulsitoAppBot</b></p>
+    </div>
+    <div class="box">
+      <h4>Todos los días</h4>
+      <ul>
+        <li>Cuando te llegue el aviso, tomá la medicación y tocá <b>✅ Hecho</b>.</li>
+        <li>Cuando te midas, mandale el valor a Pulsito.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Lo que le podés mandar a Pulsito</h3>
+  <table>
+    <tr><th>Querés…</th><th>Escribile</th></tr>
+    <tr><td>Anotar la presión</td><td><code>120/80</code></td></tr>
+    <tr><td>Presión con una nota</td><td><code>118/92 en reposo</code> · <code>130/85 al despertar</code></td></tr>
+    <tr><td>Glucosa en ayunas</td><td><code>95 ayunas</code></td></tr>
+    <tr><td>Glucosa después de comer</td><td><code>140 post comida</code></td></tr>
+    <tr><td>Glucosa antes de dormir</td><td><code>110 antes de dormir</code></td></tr>
+    <tr><td>Ver ejemplos</td><td><code>/ayuda</code></td></tr>
+    <tr><td>Un código para conectar la cuenta</td><td><code>/start</code></td></tr>
+  </table>
+  <h3>Dónde cargo cada cosa</h3>
+  <table>
+    <tr><th>Qué</th><th>Dónde</th></tr>
+    <tr><td>Un medicamento nuevo</td><td>💊 Medicación → ＋ Nueva</td></tr>
+    <tr><td>Un turno, un estudio o una comida</td><td>📅 Semana → elegí el día → ＋ en la tarjeta</td></tr>
+    <tr><td>Presión o glucosa</td><td>Mensaje a Pulsito, o 🏠 Hoy → ＋ Presión / ＋ Glucosa</td></tr>
+    <tr><td>El informe para el médico</td><td>❤️ Signos → Informe para el médico</td></tr>
+    <tr><td>Objetivos y aviso diario de medición</td><td>Cuenta (arriba a la derecha)</td></tr>
+  </table>
+  <div class="warn"><b>⚕️ Recordá</b>Pulsia es un registro personal para ordenarte y llevarle información a tu médico. No reemplaza la consulta ni las indicaciones médicas. Ante un valor que te preocupe o si te sentís mal, consultá a un profesional.</div>
+</div>
+
+</body>
+</html>

@@ -6,6 +6,8 @@ Se puede **instalar en el celular** como una app (PWA) y tiene tema claro, oscur
 
 Varias personas comparten la misma instancia y cada una ve **solo su propia información**.
 
+📘 **Guía para usuarios:** [docs/guia-usuario/Pulsia-Guia-de-uso.pdf](docs/guia-usuario/Pulsia-Guia-de-uso.pdf) explica, sin tecnicismos, cómo crear la cuenta, conectar a Pulsito en Telegram y registrar todo. Pasásela a quien vaya a usar la app.
+
 | | |
 |---|---|
 | **Backend** | Java 17 · Spring Boot 3.4 · Spring Data JPA · Spring Security + JWT · PostgreSQL · Flyway · springdoc (Swagger) |
