@@ -1,0 +1,14 @@
+# Backend
+backend/target/
+*.iml
+.idea/
+# Frontend
+frontend/node_modules/
+frontend/dist/
+# Secretos
+.env
+*.env.local
+.vscode/
+
+# Copias de seguridad de la base (contienen datos de salud)
+backups/

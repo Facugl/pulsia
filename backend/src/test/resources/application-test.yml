@@ -1,0 +1,17 @@
+app:
+  timezone: America/Argentina/Buenos_Aires
+  jwt:
+    secret: test-secret-test-secret-test-secret-1234
+  reminders:
+    enabled: false   # el scheduler no corre solo; los tests invocan ReminderService directamente
+    lead-minutes: 60
+    grace-minutes: 15
+  telegram:
+    bot-token: ""
+    bot-username: PulsitoTestBot
+    mode: disabled
+    webhook-secret: test-webhook-secret
+logging:
+  level:
+    org.testcontainers: WARN
+    com.github.dockerjava: WARN

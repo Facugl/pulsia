@@ -1,0 +1,71 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: pulsia
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/salud}
+    username: ${SPRING_DATASOURCE_USERNAME:salud}
+    password: ${SPRING_DATASOURCE_PASSWORD:salud}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    # Sin hibernate.jdbc.time_zone: las fechas/horas locales (LocalDateTime, LocalTime) se guardan tal cual,
+    # en la zona de APP_TIMEZONE, sin depender de la zona de la máquina donde corre el backend.
+  flyway:
+    enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 3
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  # dev | production. En production el backend no arranca con la clave JWT de ejemplo.
+  env: ${APP_ENV:dev}
+  # Zona horaria en la que se interpretan las horas cargadas (medicación, turnos, estudios)
+  timezone: ${APP_TIMEZONE:America/Argentina/Buenos_Aires}
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+  jwt:
+    # En producción SIEMPRE definir JWT_SECRET (mínimo 32 caracteres)
+    secret: ${JWT_SECRET:dev-only-secret-cambiar-en-produccion-0123456789}
+    expiration-hours: ${JWT_EXPIRATION_HOURS:168}
+  security:
+    # Intentos fallidos de login por email antes de bloquear temporalmente
+    max-login-attempts: ${LOGIN_MAX_ATTEMPTS:5}
+    lock-minutes: ${LOGIN_LOCK_MINUTES:15}
+    reset-code-ttl-minutes: 15
+  reminders:
+    enabled: ${REMINDERS_ENABLED:true}
+    cron: ${REMINDERS_CRON:0 * * * * *}
+    # Cuántos minutos antes de un estudio / turno se avisa
+    lead-minutes: ${REMINDERS_LEAD_MINUTES:60}
+    # Si el servidor estuvo caído, hasta cuántos minutos de atraso se sigue enviando
+    grace-minutes: ${REMINDERS_GRACE_MINUTES:15}
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    bot-username: ${TELEGRAM_BOT_USERNAME:}
+    # polling: el backend pregunta a Telegram (ideal en local, no necesita URL pública)
+    # webhook: Telegram llama a /api/telegram/webhook (ideal en producción)
+    # disabled: no se conecta a Telegram
+    mode: ${TELEGRAM_MODE:polling}
+    webhook-url: ${TELEGRAM_WEBHOOK_URL:}
+    webhook-secret: ${TELEGRAM_WEBHOOK_SECRET:}
+    link-code-ttl-minutes: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
