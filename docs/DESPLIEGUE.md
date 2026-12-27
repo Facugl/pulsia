@@ -98,7 +98,7 @@ Las tablas se crean solas en el primer arranque del backend (Flyway). **No crees
 2. En [render.com](https://render.com), entrá con GitHub, elegí **New → Web Service** y conectá el repo `pulsia`.
 3. Configuración:
    - **Name:** `pulsia-api`. La URL va a ser `https://pulsia-api.onrender.com`; si el nombre está ocupado, Render te da otra, así que anotala.
-   - **Region:** Oregon o la que ofrezca más cerca. Render no tiene región en Sudamérica.
+   - **Region:** **Virginia (US East)**. Render no tiene región en Sudamérica, y Virginia es la más cercana a Supabase en São Paulo: cada consulta a la base tarda menos que desde Oregon.
    - **Root Directory:** `backend`
    - **Runtime:** Docker
    - **Instance type:** Free
@@ -129,13 +129,16 @@ Con `APP_ENV=prod`, si te olvidás el `JWT_SECRET`, el backend no arranca. Es a 
    - **Root Directory:** `frontend`
    - **Build Command:** `npm ci && npm run build`
    - **Publish Directory:** `dist`
-3. **Environment:** `VITE_API_URL=https://<tu-backend>.onrender.com`, sin `/` al final.
+3. **Environment:**
+   - `VITE_API_URL=https://<tu-backend>.onrender.com`, sin `/` al final.
+   - `NODE_VERSION=22`, la misma que usa el CI. Vite 8 necesita un Node reciente, y Render podría usar uno más viejo por defecto.
 4. Después de crearlo, en **Redirects/Rewrites** agregá:
    - **Source:** `/*`
    - **Destination:** `/index.html`
    - **Action:** **Rewrite**
 
    Sin esto, recargar la página en `/semana` da 404.
+5. En **Headers** agregá dos reglas para `/manifest.webmanifest`: `Content-Type: application/manifest+json` y `Cache-Control: no-cache`. Render lo sirve por defecto como binario genérico, y con el tipo correcto el "Instalar app" del celular funciona sin vueltas.
 
 Si cambiás `VITE_API_URL` después, hacé **Manual Deploy → Clear build cache & deploy**: la variable se graba en el build.
 
@@ -149,21 +152,40 @@ APP_CORS_ORIGINS=https://<tu-frontend>.onrender.com
 
 Probá: abrí el frontend, creá tu cuenta y cargá algo. Si el login dice "Failed to fetch" o hay un error de CORS en la consola, revisá que esa URL sea exacta: con `https`, sin `/` al final.
 
-## 7. Telegram en modo webhook (5 min)
+## 7. Telegram en modo webhook (10 min)
 
-**Importante:** un bot no puede estar en *polling* (local) y en *webhook* (producción) a la vez. Antes de seguir, en tu PC poné `TELEGRAM_MODE=disabled` en el `.env` y reiniciá con `docker compose up -d backend`. Si querés seguir probando Telegram en local, creá un segundo bot de prueba con BotFather y usá ese token en el `.env`.
+**Un bot por entorno.** Un bot no puede estar en *polling* (tu PC) y en *webhook* (producción) a la vez. Lo más simple es usar dos bots:
+- **Pulsito**, el bot de producción, por ejemplo `@PulsitoAppBot`. Va en Render.
+- Un bot de prueba para tu PC, por ejemplo el que ya tenías, renombrado `Pulsito (prueba)`. Queda en el `.env` local, en modo `polling`.
 
-Si todavía no lo hiciste, mandale `/setname` a BotFather para que el bot se llame **Pulsito**.
+### 7.1 Crear a Pulsito en @BotFather
 
-En el backend de Render:
+1. `/newbot` → nombre `Pulsito` → un usuario que termine en `bot`, como `PulsitoAppBot` (`@PulsitoBot` y `@PulsiaBot` ya están tomados). Guardá el token en un lugar seguro.
+2. Dale identidad. Cada comando te pide elegir el bot y después el texto:
+   - `/setdescription`: lo que se ve antes de tocar **Iniciar**, por ejemplo: *Soy Pulsito, el asistente de Pulsia 💊 Te aviso cuándo tomar la medicación y te recuerdo turnos y estudios. También podés mandarme tu presión (120/80) o tu glucosa (95 ayunas).*
+   - `/setabouttext`: hasta 120 caracteres, por ejemplo: *Asistente de Pulsia: recordatorios de salud y registro de presión y glucosa.*
+   - `/setcommands`, las dos líneas en un solo mensaje:
+     ```
+     start - Obtener el código para vincular tu cuenta
+     ayuda - Qué le podés mandar a Pulsito
+     ```
+   - `/setuserpic` (opcional): mandá `frontend/public/icon-512.png` como foto, no como archivo.
+
+### 7.2 Configurar Render
+
+En el backend (**Environment**), todo de una vez:
 
 ```
+TELEGRAM_BOT_TOKEN=<token de Pulsito>
+TELEGRAM_BOT_USERNAME=PulsitoAppBot          # sin @
 TELEGRAM_MODE=webhook
-TELEGRAM_WEBHOOK_URL=https://<tu-backend>.onrender.com
+TELEGRAM_WEBHOOK_URL=https://<tu-backend>.onrender.com     # sin /api/... ni / al final
 TELEGRAM_WEBHOOK_SECRET=<el que generaste>
 ```
 
-En los logs tiene que aparecer `Webhook de Telegram registrado en ...`. Después, en la app desplegada: **Telegram → Abrir @bot → /start**, pegás el código y listo. Probá mandarle `120/80`.
+### 7.3 Probar
+
+En los logs tiene que aparecer `Webhook de Telegram registrado en ...`. En la app desplegada, el cartel amarillo de **Telegram** desaparece. Tocá **Abrir @PulsitoAppBot → /start**, pegá el código y probá mandarle `120/80`.
 
 Como las cuentas de producción son nuevas, cada persona tiene que vincular Telegram otra vez.
 
@@ -245,6 +267,6 @@ En Render, **Settings → Custom Domains** del frontend. Agregás un registro CN
 | La app deja de andar y Supabase dice *Paused* | Pasó una semana sin actividad: **Restore project** en el panel, y revisá el cron del paso 8 |
 | Login: "Failed to fetch" / CORS | `APP_CORS_ORIGINS` distinto de la URL exacta del frontend |
 | Recargar `/semana` da 404 | Falta el Rewrite `/*` → `/index.html` |
-| El bot no responde en producción | `TELEGRAM_MODE` no está en `webhook`, o la PC sigue en polling con el mismo bot |
+| El bot no responde en producción | `TELEGRAM_MODE` no está en `webhook`, o tu PC usa el mismo bot en polling (usá un bot de prueba distinto) |
 | Los avisos llegan tarde o no llegan | El servicio se durmió: revisar el cron del paso 8 |
 | Primera carga muy lenta (~30 s) | Render estaba dormido; con el cron no debería pasar |

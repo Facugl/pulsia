@@ -42,8 +42,8 @@ export default function Telegram() {
 
       {!status.botConfigured && (
         <p className="banner warn">
-          El bot todavía no está configurado en el servidor (falta TELEGRAM_BOT_TOKEN). Podés vincular igual, pero no
-          vas a recibir mensajes hasta que se configure.
+          El bot está apagado en el servidor (falta TELEGRAM_BOT_TOKEN o TELEGRAM_MODE está en disabled). Podés
+          vincular igual, pero no vas a recibir mensajes hasta que se active.
         </p>
       )}
 
