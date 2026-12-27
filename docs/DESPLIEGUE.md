@@ -13,7 +13,7 @@ Orden: **1. Git local → 2. GitHub → 3. Supabase → 4. Backend en Render →
 En una terminal (Git Bash o PowerShell), en la carpeta del proyecto:
 
 ```bash
-cd C:/Users/Facundo/Desktop/salud-semanal
+cd <carpeta-del-proyecto>    # por ejemplo C:/Users/<tu-usuario>/Desktop/pulsia
 
 git init -b main
 git config user.name     # si no muestra nada: git config --global user.name "Tu Nombre"
@@ -58,12 +58,16 @@ Los dos jobs (`backend` y `frontend`) tienen que quedar en verde. El de backend 
 
 1. Entrá a [supabase.com](https://supabase.com) con tu cuenta de GitHub y creá un proyecto (**New project**):
    - **Nombre:** `pulsia`
-   - **Database password:** generá una con el botón **Generate** y guardala en un lugar seguro. Se usa en el punto 3.
-   - **Región:** South America (São Paulo), la más cercana.
-   - Si te aparece la opción **Enable Data API**, **desmarcala** (ver el punto 2).
+   - **Database password:** tocá **Generate a password** y guardala en un lugar seguro. Se usa en el punto 4, y Supabase no la vuelve a mostrar.
+   - **Region:** por defecto dice "Americas", que puede quedar en Estados Unidos. Tocá **Need a specific region?** y elegí **South America (São Paulo)** (`sa-east-1`).
+   - **Data access:**
+     - **Enable Data API**: **destildado** (ver el punto 2).
+     - **Grant API access to new tables automatically**: destildado.
+     - **Enable RLS on new tables automatically**: **tildado**. Es una segunda protección por si la Data API se prende alguna vez. Al backend no le afecta, porque es el dueño de las tablas.
+   - **Advanced configuration:** dejala como viene.
 2. **Apagá la Data API. Este paso es obligatorio.** Supabase publica solo una API REST sobre las tablas del esquema `public`, y Flyway crea ahí las tablas de la app. Nuestro backend no la usa: si queda prendida, cualquiera que consiga la clave pública del proyecto podría leer o modificar los datos de salud.
    - Andá a **Project Settings → Data API** y apagá **Enable Data API**. Si lo desmarcaste al crear el proyecto, revisá que siga apagado.
-3. Arriba de todo, tocá **Connect** y elegí **Session pooler**. Supabase te muestra dos más; no uses ninguna de esas:
+3. Arriba de todo, tocá **Connect**, entrá a la pestaña **Direct** (*Connection string*) y en el desplegable **Method** elegí **Session pooler**. La pestaña *Framework*, que se abre primero, muestra un cartel "Database access requires the Data API": **no toques "Enable Data API"**, porque es para librerías cliente que este backend no usa. El desplegable tiene dos opciones más; no uses ninguna de esas:
    - **Direct connection** funciona solo por IPv6, y Render no tiene salida IPv6.
    - **Transaction pooler** (puerto 6543) no se lleva bien con Flyway ni con Hibernate.
 
